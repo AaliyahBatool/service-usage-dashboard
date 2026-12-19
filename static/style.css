@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192740;font:14px/1.5 system-ui}
+header{background:#132340;color:#c7d3eb;padding:16px max(4%,calc(50% - 550px))}
+strong{color:white;font-size:18px}main{width:min(1100px,92%);margin:28px auto}
+.bar,#legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{letter-spacing:-1px;font-size:30px}h2{font-size:18px}
+small,p,#period,th{color:#62718a;font-weight:400}small{margin-left:8px;font-size:13px}
+select,section,article,details{border:1px solid #dce3ed;background:white;border-radius:13px;padding:20px;box-shadow:0 2px 4px #13234005}
+select{padding:11px 18px;font:inherit;color:inherit;cursor:pointer}
+section,details,#cards{margin-top:18px}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+b{display:block;font-size:30px;letter-spacing:-1px;margin:4px 0}
+.scroll{overflow:auto}svg{display:block;min-width:620px;width:100%;margin:12px 0}text{fill:#62718a;font:12px system-ui}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;margin-top:12px}
+td,th{text-align:right;padding:12px 8px;border-top:1px solid #edf0f5;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+em{font:600 12px system-ui;background:#ffefdc;color:#934510;padding:4px 7px;border-radius:6px;display:inline-block}
+.good{background:#dcf7ed;color:#106548}summary{cursor:pointer;font-weight:600}#issues p{margin-top:10px}
+#error{color:#a42e20}@media(max-width:760px){#cards{grid-template-columns:1fr;gap:8px}article,section{padding:14px}b{font-size:24px}}

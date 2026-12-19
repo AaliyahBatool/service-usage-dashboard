@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service health · id8nxt</title>
+<link rel="stylesheet" href="/static/style.css">
+<header><strong>▥ &nbsp; id8nxt</strong> &nbsp; / &nbsp; Operations</header>
+<main>
+<div class="bar"><div><h1>Service health</h1><span id="period"></span></div>
+<select aria-label="Service" id="filter"><option value="">All services</option>{% for s in services %}<option>{{s}}</option>{% endfor %}</select></div>
+<p id="error" role="alert"></p>
+<div id="cards" aria-live="polite"></div>
+<section><h2>Daily p95 latency <small>Last 7 days · ms</small></h2>
+<div class="scroll"><svg viewBox="0 0 960 220" role="img" aria-label="Daily latency by service"></svg></div>
+<div id="legend"></div></section>
+<section><h2>Service breakdown</h2><p id="comparison"></p>
+<div class="scroll"><table><thead><tr><th>Service</th><th>7d errors</th><th>Baseline</th><th>7d p95</th><th>Baseline</th><th>Period cost</th><th>Status</th></tr></thead><tbody></tbody></table></div></section>
+<details><summary>Data quality <span id="count"></span></summary><div id="issues"></div></details>
+</main><script src="/static/dashboard.js"></script></html>
