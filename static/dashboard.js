@@ -50,7 +50,7 @@ async function update(){
   $('#period').textContent=d.start+' — '+d.end
   $('#cards').innerHTML=card('Error rate',pct(d.error_pct),d.errors.toLocaleString()+' errors over the period')+
     card('Total cost · USD',cost(d),flag(d)+' Known costs for the period')+
-    card('7-day mean of daily p95',ms(k.recent.p95_ms),(list.length>1?'Worst service · ':'')+k.service)
+    card(list.length > 1 ? 'Worst service p95 (7-day mean)' : '7-day mean of daily p95',ms(k.recent.p95_ms),(list.length>1?'Worst service · ':'')+k.service)
   chart(list)
   $('#comparison').textContent='Last 7 days vs. preceding '+d.baseline_days+' days. Latency is the mean daily p95 per service.'
   $('tbody').innerHTML=list.sort((a,b)=>b.alerts.length-a.alerts.length).map(p=>
