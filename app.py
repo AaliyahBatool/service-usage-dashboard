@@ -1,4 +1,5 @@
 import json
+import os
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -44,4 +45,7 @@ def usage():
 
 
 if __name__ == "__main__":
-    app.run()
+    if port := os.environ.get("PORT"):
+        app.run(host="0.0.0.0", port=int(port))
+    else:
+        app.run()

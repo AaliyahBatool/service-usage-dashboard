@@ -22,6 +22,8 @@ Open the [dashboard](http://127.0.0.1:5000/). After setup, you can restart it wi
 
 Inspect [all usage](http://127.0.0.1:5000/api/usage), [search only](http://127.0.0.1:5000/api/usage?service=search), or the [full cleaning log](http://127.0.0.1:5000/api/issues). The log uses one-based row numbers and always covers all services.
 
+**Render** — Create a Python web service with build command `pip install -r requirements.txt` and start command `gunicorn app:app`.
+
 ## Tests
 
 ```
