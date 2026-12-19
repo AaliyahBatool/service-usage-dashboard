@@ -1,36 +1,60 @@
 # Service health
 
-With Python 3.12 installed, run from this directory in PowerShell or a terminal.
+Start with **search**. It triggered both alerts for October 24-30, 2026. Select it in the dashboard to compare its error rate and latency with the previous two weeks.
 
-    python -m pip install -r requirements.txt && python app.py
+## Run it
 
-For Windows PowerShell 5 use run.cmd instead (from PowerShell use .\run.cmd).
-After setup, python app.py starts the dashboard at http://127.0.0.1:5000.
-Run tests with python -m pytest -q. The SVG chart needs no CDN.
+With Python 3.12 installed, run this from the project folder in Windows PowerShell.
 
-GET /api/usage returns full-period rows, totals and service profiles.
-Use /api/usage?service=search for one exact service. Empty means all.
-GET /api/issues lists findings with one-based source positions where applicable.
-The audit covers the entire dataset regardless of the dashboard filter.
+```powershell
+.\run.cmd
+```
 
-The startup loader quarantines non-exact names without guessing replacements.
-First source row wins per date and service. Conflicts compare original fields.
-Missing days are checked across the observed calendar. Negative costs become null.
-Cost sums include known amounts only. A missing amount or absent service-day
-flags the service and overall cost as incomplete. Errors and requests still count.
-Rates are total errors divided by total requests, expressed as percentages.
+The script installs dependencies and starts Flask. Open the [dashboard](http://127.0.0.1:5000/). After setup, you can restart it with `python app.py`. Restart after replacing `service-usage.json` because the app cleans the file at startup.
 
-The chart plots daily p95 per service with gaps for missing values. The KPI
-uses the selected service's mean reported daily p95 or the highest such mean.
-This is not a percentile calculated from pooled requests.
+Inspect [all usage](http://127.0.0.1:5000/api/usage), [search only](http://127.0.0.1:5000/api/usage?service=search), or the [full cleaning log](http://127.0.0.1:5000/api/issues). The log uses one-based row numbers and always covers all services.
 
-metrics.py defines BASELINE_DAYS = 14. Compare the latest seven calendar days
-ending on the dataset maximum with the preceding 14. Require at least half
-each window rounded up per metric (positive request days or present p95).
-Flag a rate increase of at least 50% and 0.1 percentage points, or a latency
-increase of at least 30%. From zero, require a positive increase and apply
-the same absolute floor.
+## Tests
 
-Search's degradation begins October 21 inside the October 10–23 baseline.
-The elevated baseline understates the increase for October 24–30 compared
-with a fully healthy period.
+```powershell
+python -m pytest -q
+```
+
+The six tests cover cleaning, duplicate conflicts, weighted error rates, service filtering, the audit log and search alerts. Some assertions use the supplied October dataset.
+
+## Data issues found
+
+Of 241 input rows, 239 remain in the dashboard.
+
+- **Duplicate** - Kept payments-api row 90 and dropped its identical copy, row 91, for October 12.
+- **Negative cost** - Cleared search's October 9 cost of -$130.28 and kept its requests, errors and latency.
+- **Missing p95** - Left media-resize on October 5 and auth-api on October 15 as gaps and excluded them from latency calculations.
+- **Unknown name** - Quarantined Payments-API on October 19 because it failed the exact match against the eight allowed names.
+- **Missing service-day** - Logged web-gateway as missing on October 19. The quarantined row's 588,035 requests and 46 ms p95 fit its usual pattern, but I left the attribution unconfirmed.
+
+## Decisions
+
+- **Duplicates** - The first row for each date and service wins. Differences in any original field produce a separate `conflicting_duplicate` issue.
+- **Cost** - Sum known amounts. Mark search, web-gateway and the overall total incomplete because a cost or a whole day is missing.
+- **Error rate** - Divide total errors by total requests so quiet days carry less weight.
+- **Latency** - Plot daily p95 separately for each service. The KPI shows the selected service's seven-day mean daily p95. All services shows the highest of those means.
+- **Alerts** - Compare each service's latest seven calendar days with its preceding 14 days (`BASELINE_DAYS` in `metrics.py`). Anchor both windows to the last date in the file. Require at least four recent and seven baseline days with usable data for each metric.
+
+| Badge | Trigger |
+| --- | --- |
+| Error spike | Error rate rises by at least 50% and 0.1 percentage points |
+| Latency spike | Mean daily p95 rises by at least 30% |
+
+For a zero baseline, any positive latency increase qualifies. Error rate still has to rise by at least 0.1 percentage points.
+
+## Limitations
+
+**Search began degrading on October 21**, inside the October 10-23 baseline. Those last three days raise the comparison level and make the October 24-30 increase look smaller.
+
+Daily p95 values cannot tell us the true percentile across a week of requests. The seven-day mean summarizes typical daily performance.
+
+## What I'd change
+
+I'd first compare search against a period that ends before October 21 and show both results side by side. That would tell the ops lead how much the early slowdown affected the alert.
+
+I'd also ask the data producer for a stable service ID. That would let us verify the October 19 row and recover missing usage without guessing from traffic patterns.
