@@ -2,6 +2,8 @@
 
 Start with search. It triggered both alerts for October 24-30, 2026. Select it in the dashboard to compare its error rate and latency with the previous two weeks.
 
+### Live Demo : https://service-usage-dashboard-3osf.onrender.com/ (may take about 30 seconds to wake up)
+
 ## Run it
 
 **Windows PowerShell** (Python 3.12), from the project folder:
